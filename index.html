@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BD SOOP Share — VIP অ্যাপ ও ফাইল হাব</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --font-main: 'Hind Siliguri', 'Inter', sans-serif;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background-color: #f8fafc;
+      color: #0f172a;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .fade-in {
+      animation: fadeInUp 0.25s ease-out forwards;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* কাস্টম স্ক্রলবার */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
+
+  <!-- নোটিফিকেশন / টোস্ট কন্টেইনার (alert() এর বদলে) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[120] flex flex-col gap-2.5 max-w-[92vw] w-80 pointer-events-none"></div>
+
+  <!-- সাইড ড্রয়ার ব্যাকড্রপ -->
+  <div id="drawer-backdrop" onclick="toggleSideDrawer(false)" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px] z-40 hidden transition-opacity"></div>
+
+  <!-- সাইড প্যানেল / ড্রয়ার (Gmail অপশন ও সাইন আপ বাটন) -->
+  <aside id="side-drawer" class="fixed top-0 left-0 h-full w-72 max-w-[84vw] bg-white border-r border-slate-200 z-50 transform -translate-x-full transition-transform duration-300 flex flex-col justify-between p-5 shadow-2xl rounded-r-3xl">
+    <div>
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            B
+          </div>
+          <div>
+            <p class="font-bold text-slate-900 text-base leading-tight">BD SOOP Share</p>
+            <p id="drawer-user-status" class="text-xs text-slate-500">গেস্ট মোড • স্ট্যান্ডার্ড</p>
+          </div>
+        </div>
+        <button onclick="toggleSideDrawer(false)" aria-label="ড্রয়ার বন্ধ করুন" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- সাইড অপশনসমূহ -->
+      <div class="mt-5 space-y-3">
+        <!-- Gmail অপশন -->
+        <button onclick="handleGmailSideOption()" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-50 hover:bg-blue-50/70 border border-slate-200/90 text-left transition cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center text-red-500 shrink-0 shadow-2xs">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+            </svg>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="font-semibold text-sm text-slate-900 group-hover:text-blue-700 transition">Gmail</p>
+            <p id="drawer-gmail-detail" class="text-xs text-slate-500 truncate">জিমেইল ভেরিফিকেশন ও সংযোগ</p>
+          </div>
+        </button>
+
+        <!-- সাইন আপ বাটন -->
+        <button onclick="openSignUpModal()" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white text-left transition shadow-md shadow-blue-600/20 cursor-pointer">
+          <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-sm">সাইন আপ</p>
+            <p class="text-xs text-blue-100">নাম, Gmail ও ফোন নাম্বার</p>
+          </div>
+        </button>
+
+        <!-- আপলোড ওয়ার্কস্পেস শর্টকাট -->
+        <button onclick="navigateToWorkspace()" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-left transition cursor-pointer">
+          <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-sm text-slate-900">আপলোড হাব</p>
+            <p class="text-xs text-slate-500">APK, ZIP ও HTML ম্যানেজ করুন</p>
+          </div>
+        </button>
+      </div>
+    </div>
+
+    <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+      <span>BD SOOP VIP Hub</span>
+      <span id="backend-sync-badge" class="inline-flex items-center gap-1.5 font-semibold text-emerald-600">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> রেডি
+      </span>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- ১. প্রাথমিক ল্যান্ডিং স্ক্রিন (সাদা সারফেস, নীল "আপলোড" বাটন ও সাইড অপশন) -->
+  <!-- ===================================================================== -->
+  <section id="view-landing" class="min-h-screen flex flex-col justify-between p-4 sm:p-6 fade-in">
+    <!-- টপ বার (সাইড প্যানেল ট্রিগার + সাইড অপশনস: Gmail ও সাইন আপ) -->
+    <header class="w-full max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <button onclick="toggleSideDrawer(true)" aria-label="সাইড মেনু খুলুন" class="p-3 rounded-2xl bg-white border border-slate-200/90 text-slate-700 hover:bg-slate-100 shadow-2xs transition cursor-pointer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <button onclick="handleGmailSideOption()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition cursor-pointer">
+          Gmail
+        </button>
+        <button onclick="openSignUpModal()" class="px-4 py-2 rounded-xl bg-white border border-blue-200 text-xs sm:text-sm font-bold text-blue-600 hover:bg-blue-50 transition cursor-pointer">
+          সাইন আপ
+        </button>
+      </div>
+    </header>
+
+    <!-- মাঝখানের পরিচ্ছন্ন সাদা কার্ড ও নীল "আপলোড" বাটন -->
+    <main class="flex-1 flex items-center justify-center my-6">
+      <div class="w-full max-w-md bg-white border border-slate-200/90 rounded-3xl p-7 sm:p-9 shadow-sm text-center">
+        <div class="w-16 h-16 mx-auto mb-5 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900 mb-2">
+          BD SOOP ফাইল ও অ্যাপ শেয়ার
+        </h1>
+        <p class="text-sm text-slate-500 mb-7 leading-relaxed">
+          APK, ZIP ও HTML ফাইল আপলোড করুন এবং সরাসরি লাইভ ডাউনলোড লিংক তৈরি করুন।
+        </p>
+
+        <button onclick="navigateToWorkspace()" class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-lg shadow-blue-600/20 transition cursor-pointer">
+          আপলোড
+        </button>
+      </div>
+    </main>
+
+    <div class="h-3"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ২. আপলোড ওয়ার্কস্পেস (অল ফাইলস, কর্নারে প্রোফাইল এডিট, বড় (+) বাটন) -->
+  <!-- ===================================================================== -->
+  <section id="view-workspace" class="min-h-screen hidden flex-col justify-between p-4 sm:p-6 pb-28 fade-in">
+    <div class="w-full max-w-4xl mx-auto space-y-5">
+
+      <!-- হেডার: হোম ফেরা, VIP স্ট্যাটাস ও কর্নারে "প্রোফাইল এডিট" বাটন -->
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200/90 rounded-3xl p-3.5 sm:px-5 shadow-2xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button onclick="navigateToLanding()" aria-label="প্রথম স্ক্রিনে ফিরুন" class="p-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition cursor-pointer shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 truncate">আপলোড ওয়ার্কস্পেস</h2>
+              <span id="vip-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                স্ট্যান্ডার্ড
+              </span>
+            </div>
+            <p id="workspace-profile-summary" class="text-xs text-slate-500 truncate">
+              ইউজার: গেস্ট ইউজার
+            </p>
+          </div>
+        </div>
+
+        <!-- কর্নারে প্রোফাইল এডিট বাটন -->
+        <button onclick="openProfileModal()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-xs sm:text-sm font-bold text-slate-800 transition cursor-pointer shrink-0">
+          <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span>প্রোফাইল এডিট</span>
+        </button>
+      </div>
+
+      <!-- সিলেক্টেড ফাইলের "লাইভ প্রুফ প্রিভিউ" ও ১০s আপলোড / ফিনিশিং / ২s প্রসেসিং -->
+      <div id="live-proof-card" class="hidden bg-white border border-blue-200 rounded-3xl p-5 sm:p-6 shadow-sm fade-in">
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-blue-700">
+            <span class="w-2 h-2 rounded-full bg-blue-600 animate-ping"></span>
+            লাইভ প্রুফ প্রিভিউ
+          </span>
+          <button onclick="resetSelectedFileState()" id="cancel-selected-file-btn" class="text-xs font-semibold text-slate-400 hover:text-red-600 transition cursor-pointer">
+            বাতিল করুন
+          </button>
+        </div>
+
+        <!-- ফাইল আইকন, নাম, সাইজ (MB) ও টাইপ ব্যাজ -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <div id="proof-file-icon" class="w-14 h-14 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <!-- JS আইকন -->
+            </div>
+            <div class="min-w-0">
+              <p id="proof-file-name" class="font-bold text-slate-900 text-base truncate">example.apk</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-xs">
+                <span id="proof-file-size" class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 font-bold text-blue-700">0.00 MB</span>
+                <span id="proof-file-type" class="px-2.5 py-0.5 rounded-lg bg-white border border-slate-200 font-semibold text-slate-700 uppercase">APK</span>
+                <span class="text-emerald-600 font-semibold">✓ ভেরিফায়েড ফাইল</span>
+              </div>
+            </div>
+          </div>
+
+          <button id="upload-action-btn" onclick="executeUploadSequence()" class="px-6 py-3 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer shrink-0">
+            আপলোড করুন
+          </button>
+        </div>
+
+        <!-- ১০ সেকেন্ড আপলোড -> ফিনিশিং -> ২ সেকেন্ড প্রসেসিং প্রোগ্রেস বক্স -->
+        <div id="upload-sequence-box" class="hidden mt-5 space-y-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+            <span id="sequence-status-text" class="text-blue-700">আপলোড হচ্ছে...</span>
+            <span id="sequence-timer-text" class="text-slate-800 tabular-nums">10s</span>
+          </div>
+
+          <div class="w-full h-3 rounded-full bg-slate-200 overflow-hidden">
+            <div id="sequence-progress-bar" class="h-full w-0 bg-blue-600 rounded-full transition-all duration-200"></div>
+          </div>
+
+          <p id="sequence-detail-sub" class="text-xs text-slate-500">
+            ১০ সেকেন্ড আপলোড সম্পন্ন হয়ে ফিনিশিং ও ২ সেকেন্ড প্রসেসিং হবে...
+          </p>
+        </div>
+
+        <!-- তৈরি হওয়া লাইভ লিংক বক্স -->
+        <div id="live-link-result-box" class="hidden mt-5 bg-emerald-50/90 border border-emerald-200 rounded-2xl p-4 space-y-3 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs sm:text-sm font-bold text-emerald-900">
+              ✅ লাইভ শেয়ার লিংক তৈরি হয়েছে!
+            </span>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-600 text-white font-semibold">
+              Live Link
+            </span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input id="live-share-url-input" type="text" readonly class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-emerald-300 text-xs sm:text-sm font-mono text-slate-800 focus:outline-none" />
+            <div class="flex items-center gap-2">
+              <button onclick="copyShareLinkValue()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                কপি করুন
+              </button>
+              <button onclick="openLatestGeneratedShareView()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+                লিংক খুলুন
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- "অল ফাইলস" সেকশন (সার্চ, ফিল্টার, ফাইল তালিকা, লিংক কপি, ডাউনলোড ও ডিলিট) -->
+      <div class="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-slate-900">
+              অল ফাইলস (<span id="all-files-count">0</span>)
+            </h3>
+            <p class="text-xs text-slate-500">
+              শুধুমাত্র APK, ZIP, HTML এবং অনুমোদিত ফাইলসমূহ • ভিডিও ও ছবি নিষিদ্ধ
+            </p>
+          </div>
+
+          <!-- সার্চ ও টাইপ ফিল্টার -->
+          <div class="flex items-center gap-2">
+            <input id="file-search-input" oninput="renderAllFilesSection()" type="text" placeholder="ফাইল খুঁজুন..." class="w-36 sm:w-44 px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-blue-600" />
+            <select id="file-category-filter" onchange="renderAllFilesSection()" class="px-3 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm bg-white font-semibold text-slate-700 focus:outline-none focus:border-blue-600">
+              <option value="all">সব ফাইল</option>
+              <option value="apk">APK</option>
+              <option value="zip">ZIP / Archive</option>
+              <option value="html">HTML / Web</option>
+              <option value="other">অন্যান্য ফাইল</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="all-files-list-container" class="space-y-3">
+          <!-- JS দিয়ে ফাইল কার্ডগুলো রেন্ডার হবে -->
+        </div>
+      </div>
+    </div>
+
+    <!-- মিডিয়াম স্ক্রিনের নিচের দিকে বড় চারকোণা প্লাস (+) আইকন বাটন -->
+    <div class="fixed bottom-5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center">
+      <button onclick="openRestrictedFileManager()" aria-label="ফাইল নির্বাচন করুন" class="w-16 h-16 sm:w-[74px] sm:h-[74px] rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-95 text-white shadow-xl shadow-blue-600/30 border-4 border-white flex items-center justify-center transition cursor-pointer">
+        <svg class="w-8 h-8 sm:w-9 sm:h-9" fill="none" stroke="currentColor" stroke-width="2.7" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+        </svg>
+      </button>
+      <span class="mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-900/85 text-white text-[11px] font-semibold">
+        ফাইল সিলেক্ট (+)
+      </span>
+    </div>
+
+    <!-- হিডেন ফাইল ইনপুট (APK, ZIP, HTML সহ অনুমোদিত ফাইল) -->
+    <input id="vip-file-picker" type="file" class="hidden" accept=".apk,.xapk,.apks,.aab,.zip,.html,.htm,.jar,.exe,.dmg,.iso,.7z,.rar,.tar,.gz,.pdf,.txt,.json,.xml,.csv,.js,.css,.py,.kt,.java,.c,.cpp,.sh,.bin,.dat,.db,.sqlite,.ttf,.otf,.woff2" onchange="onFilePickerSelected(event)" />
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- ৩. মিডিয়াফায়ার-স্টাইল শেয়ার লিংক / ডাউনলোড কার্ড ভিউ                -->
+  <!-- কর্নারে ছোট গোল "ওপেন" বাটন + মাঝখানে চারকোণা অ্যাপ/ফাইল কার্ড       -->
+  <!-- ===================================================================== -->
+  <section id="view-download-card" class="min-h-screen hidden flex-col justify-between p-4 sm:p-6 bg-slate-50 fade-in">
+    <!-- কর্নারে ছোট গোল "ওপেন" বাটন (সাধারণ ভিজিটর/প্লেয়ারদের জন্য) -->
+    <div class="w-full flex justify-end">
+      <button onclick="openWorkspaceFromCornerCircle()" class="w-12 h-12 rounded-full bg-blue-600 hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-lg shadow-blue-600/25 flex items-center justify-center transition cursor-pointer" title="ওপেন">
+        ওপেন
+      </button>
+    </div>
+
+    <!-- মাঝখানে চারকোণা অ্যাপ/ফাইল কার্ড: আইকন, নাম, MB সাইজ ও ডাউনলোড বাটন -->
+    <main class="flex-1 flex items-center justify-center my-6">
+      <div onclick="handleCardSurfaceClick(event)" class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-7 shadow-md hover:shadow-lg transition text-center flex flex-col items-center cursor-pointer">
+        <!-- চারকোণা আইকন বক্স -->
+        <div id="download-card-icon" class="w-24 h-24 rounded-3xl bg-blue-600 text-white flex items-center justify-center shadow-lg shadow-blue-600/20 mb-5">
+          <!-- JS আইকন -->
+        </div>
+
+        <!-- ফাইলের নাম -->
+        <h1 id="download-card-name" class="text-lg sm:text-xl font-bold text-slate-900 break-all mb-1.5">
+          Application.apk
+        </h1>
+
+        <!-- নিচে MB সাইজ ও টাইপ -->
+        <div class="flex items-center gap-2 mb-6">
+          <span id="download-card-size" class="text-sm font-bold text-blue-600 bg-blue-50 px-3.5 py-1 rounded-full">
+            0.00 MB
+          </span>
+          <span id="download-card-ext" class="text-xs font-bold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full uppercase">
+            APK
+          </span>
+        </div>
+
+        <!-- ডাউনলোড বাটন -->
+        <button id="download-card-action-btn" onclick="startDirectFileDownload(event)" class="w-full py-3.5 px-6 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-blue-600/25 flex items-center justify-center gap-2 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span id="download-card-btn-label">ডাউনলোড</span>
+        </button>
+
+        <p id="download-card-feedback" class="mt-3 text-xs text-slate-500 min-h-[18px]"></p>
+      </div>
+    </main>
+
+    <div class="h-3"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- মডাল ১: সাইন আপ ও Gmail ভেরিফিকেশন কোড ফ্লো                            -->
+  <!-- ===================================================================== -->
+  <div id="signup-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">সাইন আপ</h3>
+          <p class="text-xs text-slate-500">নাম, Gmail ও ফোন নাম্বার দিয়ে ভেরিফাই করুন</p>
+        </div>
+        <button onclick="closeSignUpModal()" aria-label="সাইন আপ বন্ধ করুন" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitSignUpWithCode(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">আপনার নাম</label>
+          <input id="su-name" type="text" required placeholder="আপনার পূর্ণ নাম লিখুন" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Gmail অ্যাড্রেস</label>
+          <input id="su-gmail" type="email" required placeholder="yourname@gmail.com" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ফোন নাম্বার</label>
+          <input id="su-phone" type="tel" required placeholder="017XXXXXXXX" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <!-- ভেরিফাইড কোড বাটন -->
+        <button type="button" onclick="triggerGmailVerificationCode()" class="w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-sm border border-blue-200 transition cursor-pointer">
+          ভেরিফাইড কোড
+        </button>
+
+        <!-- ভেরিফাইড কোড বাটনে ক্লিক করার পর কোড বক্স ও পেস্ট অপশন -->
+        <div id="su-code-panel" class="hidden space-y-2.5 bg-blue-50/70 border border-blue-200 rounded-2xl p-4 fade-in">
+          <div class="flex items-center justify-between gap-2">
+            <label for="su-code-input" class="text-xs font-bold text-blue-900">
+              Gmail ভেরিফিকেশন কোড
+            </label>
+            <button type="button" onclick="pasteGeneratedVerificationCode()" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-100 transition cursor-pointer">
+              কোড পেস্ট করুন
+            </button>
+          </div>
+
+          <input id="su-code-input" type="text" maxlength="8" placeholder="৬ ডিজিটের কোড পেস্ট বা টাইপ করুন" class="w-full px-4 py-2.5 rounded-xl bg-white border border-blue-300 text-sm font-mono text-center font-bold tracking-widest text-slate-900 focus:outline-none focus:border-blue-600" />
+
+          <div id="su-gmail-dispatch-note" class="text-xs text-blue-900 bg-white/95 border border-blue-100 rounded-xl p-2.5 leading-relaxed"></div>
+        </div>
+
+        <!-- ডান বাটন -->
+        <button type="submit" class="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer">
+          ডান
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- মডাল ২: প্রোফাইল এডিট (নাম, ফোন, Gmail, বায়ো ও VIP ব্যাজ)         -->
+  <!-- ===================================================================== -->
+  <div id="profile-modal" class="fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">প্রোফাইল এডিট</h3>
+          <p class="text-xs text-slate-500">আপনার তথ্য ও VIP প্রোফাইল আপডেট করুন</p>
+        </div>
+        <button onclick="closeProfileModal()" aria-label="প্রোফাইল মডাল বন্ধ করুন" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form onsubmit="saveProfileChanges(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">নাম</label>
+          <input id="prof-name" type="text" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Gmail</label>
+          <input id="prof-gmail" type="email" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">ফোন নাম্বার</label>
+          <input id="prof-phone" type="tel" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">বায়ো / ট্যাগ</label>
+          <input id="prof-bio" type="text" placeholder="যেমন: VIP App & File Creator" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600" />
+        </div>
+
+        <label class="flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200 cursor-pointer">
+          <span class="text-xs sm:text-sm font-bold text-slate-800">VIP ক্রিয়েটর ব্যাজ সক্রিয়</span>
+          <input id="prof-vip-toggle" type="checkbox" class="w-4 h-4 accent-blue-600 rounded" />
+        </label>
+
+        <button type="submit" class="w-full py-3 px-5 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-md shadow-blue-600/20 transition cursor-pointer">
+          সেভ করুন
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- Firebase SDK + IndexedDB/localStorage ফ্যালব্যাক + সম্পূর্ণ অ্যাপ লজিক -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ইউজারের Firebase কনফিগারেশন
+    const firebaseConfig = {
+      apiKey: "AIzaSyBF-ETMzqnRKNMhtBtDNLfi4luIiOANc9k",
+      authDomain: "bd-soop.firebaseapp.com",
+      projectId: "bd-soop",
+      storageBucket: "bd-soop.firebasestorage.app",
+      messagingSenderId: "815731916859",
+      appId: "1:815731916859:web:469bd95074b13959d79c1e"
+    };
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "bd-soop-vip-hub";
+    const STORAGE_META_KEY = "bd_soop_vip_files_v1";
+    const STORAGE_PROFILE_KEY = "bd_soop_vip_profile_v1";
+    const IDB_NAME = "BDSoopFileBinaryDB";
+    const IDB_STORE = "binaries";
+
+    let db = null;
+    let auth = null;
+    let authUid = null;
+    let firestoreUnsub = null;
+    let idbInstance = null;
+
+    // অ্যাপ্লিকেশন স্টেট
+    const appState = {
+      profile: {
+        name: "গেস্ট ইউজার",
+        gmail: "",
+        phone: "",
+        bio: "",
+        vip: false,
+        signedUp: false
+      },
+      pendingOtpCode: null,
+      selectedFile: null,
+      files: [],
+      currentSharedFileId: null,
+      latestGeneratedId: null,
+      busyUploading: false
+    };
+
+    // অনুমতিপ্রাপ্ত ফাইল এক্সটেনশন (APK, ZIP, HTML সহ নির্ধারিত ফাইলসমূহ)
+    const ALLOWED_EXTS = new Set([
+      "apk", "zip", "html", "htm", "xapk", "apks", "aab", "jar",
+      "exe", "dmg", "iso", "7z", "rar", "tar", "gz", "pdf", "txt",
+      "json", "xml", "csv", "js", "css", "py", "kt", "java", "c",
+      "cpp", "sh", "bin", "dat", "db", "sqlite", "ttf", "otf", "woff2"
+    ]);
+
+    // স্পষ্টভাবে নিষিদ্ধ ছবি/ফটো/পিক ও ভিডিও এক্সটেনশন
+    const BLOCKED_EXTS = new Set([
+      "jpg", "jpeg", "png", "gif", "webp", "bmp", "svg", "heic", "ico",
+      "mp4", "mkv", "avi", "mov", "wmv", "flv", "webm", "3gp"
+    ]);
+
+    // -----------------------------------------------------------------------
+    // টোস্ট মেসেজ ফাংশন
+    // -----------------------------------------------------------------------
+    window.showToast = function (msg, level = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+
+      const styles = {
+        info: "bg-slate-900 text-white border-slate-700",
+        success: "bg-emerald-600 text-white border-emerald-500",
+        error: "bg-red-600 text-white border-red-500",
+        warning: "bg-amber-400 text-slate-950 border-amber-300"
+      };
+
+      el.className = `px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-bold fade-in pointer-events-auto ${styles[level] || styles.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(-6px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
+    };
+
+    // -----------------------------------------------------------------------
+    // IndexedDB বাইনারি স্টোরেজ (রিলোড করলেও ডাউনলোডের জন্য ফাইল ধরে রাখে)
+    // -----------------------------------------------------------------------
+    function openBinaryDatabase() {
+      return new Promise((resolve) => {
+        if (!("indexedDB" in window)) return resolve(null);
+        try {
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const database = e.target.result;
+            if (!database.objectStoreNames.contains(IDB_STORE)) {
+              database.createObjectStore(IDB_STORE, { keyPath: "id" });
+            }
+          };
+          req.onsuccess = (e) => {
+            idbInstance = e.target.result;
+            resolve(idbInstance);
+          };
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function saveBinaryToIDB(id, fileObj) {
+      const database = idbInstance || (await openBinaryDatabase());
+      if (!database || !fileObj) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = database.transaction(IDB_STORE, "readwrite");
+          const store = tx.objectStore(IDB_STORE);
+          store.put({
+            id: id,
+            name: fileObj.name,
+            type: fileObj.type || "application/octet-stream",
+            blob: fileObj
+          });
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    async function getBinaryFromIDB(id) {
+      const database = idbInstance || (await openBinaryDatabase());
+      if (!database) return null;
+      return new Promise((resolve) => {
+        try {
+          const tx = database.transaction(IDB_STORE, "readonly");
+          const store = tx.objectStore(IDB_STORE);
+          const req = store.get(id);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => resolve(null);
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+
+    async function deleteBinaryFromIDB(id) {
+      const database = idbInstance || (await openBinaryDatabase());
+      if (!database) return;
+      return new Promise((resolve) => {
+        try {
+          const tx = database.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).delete(id);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch {
+          resolve(false);
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // লোকাল স্টোরেজ ও Firebase সিঙ্ক (গ্রেসফুল ফ্যালব্যাক সহ)
+    // -----------------------------------------------------------------------
+    function loadLocalState() {
+      try {
+        const savedProfile = localStorage.getItem(STORAGE_PROFILE_KEY);
+        if (savedProfile) {
+          appState.profile = { ...appState.profile, ...JSON.parse(savedProfile) };
+        }
+      } catch {}
+
+      try {
+        const savedFiles = localStorage.getItem(STORAGE_META_KEY);
+        if (savedFiles) {
+          const parsed = JSON.parse(savedFiles);
+          if (Array.isArray(parsed)) {
+            appState.files = parsed;
+          }
+        }
+      } catch {}
+    }
+
+    function saveLocalMeta() {
+      try {
+        localStorage.setItem(STORAGE_META_KEY, JSON.stringify(appState.files));
+      } catch {}
+    }
+
+    function saveLocalProfile() {
+      try {
+        localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(appState.profile));
+      } catch {}
+    }
+
+    async function initFirebaseWithFallback() {
+      const badge = document.getElementById("backend-sync-badge");
+      try {
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        await signInAnonymously(auth);
+
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            authUid = user.uid;
+            if (badge) {
+              badge.className = "inline-flex items-center gap-1.5 font-semibold text-emerald-600";
+              badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> ক্লাউড সিঙ্ক`;
+            }
+            attachFirestoreFilesListener();
+          }
+        });
+      } catch (err) {
+        if (badge) {
+          badge.className = "inline-flex items-center gap-1.5 font-semibold text-blue-600";
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-blue-500"></span> লোকাল রেডি`;
+        }
+      }
+    }
+
+    function attachFirestoreFilesListener() {
+      if (!db || !authUid || firestoreUnsub) return;
+      try {
+        const colRef = collection(db, "artifacts", appId, "public", "data", "vip_shared_files");
+        firestoreUnsub = onSnapshot(
+          colRef,
+          (snap) => {
+            const remoteList = [];
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (d && d.id) remoteList.push(d);
+            });
+
+            if (remoteList.length > 0) {
+              const map = new Map();
+              appState.files.forEach((f) => map.set(f.id, f));
+              remoteList.forEach((rf) => map.set(rf.id, { ...(map.get(rf.id) || {}), ...rf }));
+              appState.files = Array.from(map.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+              saveLocalMeta();
+              renderAllFilesSection();
+              checkHashRouteAndOpenCard();
+            }
+          },
+          () => {}
+        );
+      } catch {}
+    }
+
+    async function syncFileToFirestore(fileMeta) {
+      if (!db || !authUid) return;
+      try {
+        const ref = doc(db, "artifacts", appId, "public", "data", "vip_shared_files", fileMeta.id);
+        await setDoc(ref, fileMeta);
+      } catch {}
+    }
+
+    async function removeFileFromFirestore(fileId) {
+      if (!db || !authUid) return;
+      try {
+        const ref = doc(db, "artifacts", appId, "public", "data", "vip_shared_files", fileId);
+        await deleteDoc(ref);
+      } catch {}
+    }
+
+    async function syncProfileToFirestore() {
+      if (!db || !authUid) return;
+      try {
+        const ref = doc(db, "artifacts", appId, "users", authUid, "profile", "main");
+        await setDoc(ref, { ...appState.profile, updatedAt: Date.now() });
+      } catch {}
+    }
+
+    // -----------------------------------------------------------------------
+    // ভিউ রাউটিং (Landing <-> Workspace <-> Download Card View)
+    // -----------------------------------------------------------------------
+    function setActiveView(viewName) {
+      const views = {
+        landing: document.getElementById("view-landing"),
+        workspace: document.getElementById("view-workspace"),
+        card: document.getElementById("view-download-card")
+      };
+
+      Object.entries(views).forEach(([key, el]) => {
+        if (!el) return;
+        if (key === viewName) {
+          el.classList.remove("hidden");
+          el.classList.add("flex");
+        } else {
+          el.classList.add("hidden");
+          el.classList.remove("flex");
+        }
+      });
+    }
+
+    window.navigateToLanding = function () {
+      toggleSideDrawer(false);
+      setActiveView("landing");
+    };
+
+    window.navigateToWorkspace = function () {
+      toggleSideDrawer(false);
+      setActiveView("workspace");
+      refreshProfileUI();
+      renderAllFilesSection();
+    };
+
+    window.openWorkspaceFromCornerCircle = function () {
+      navigateToWorkspace();
+      showToast("আপলোড হাব খোলা হয়েছে — আপনিও ফাইল আপলোড করতে পারেন", "info");
+    };
+
+    window.openSharedCardById = function (fileId) {
+      const target = appState.files.find((f) => f.id === fileId);
+      if (!target) {
+        showToast("এই লিংকের ফাইলটি পাওয়া যায়নি", "error");
+        return;
+      }
+
+      appState.currentSharedFileId = target.id;
+      setActiveView("card");
+
+      document.getElementById("download-card-icon").innerHTML = buildTypeIconSvg(target.ext, "w-12 h-12");
+      document.getElementById("download-card-name").textContent = target.name;
+      document.getElementById("download-card-size").textContent = `${target.sizeMB} MB`;
+      document.getElementById("download-card-ext").textContent = target.ext.toUpperCase();
+      document.getElementById("download-card-btn-label").textContent = "ডাউনলোড";
+      document.getElementById("download-card-feedback").textContent = "";
+    };
+
+    window.openLatestGeneratedShareView = function () {
+      if (appState.latestGeneratedId) {
+        openSharedCardById(appState.latestGeneratedId);
+        return;
+      }
+      const val = document.getElementById("live-share-url-input").value || "";
+      const match = val.match(/#share=([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) {
+        openSharedCardById(match[1]);
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // সাইড ড্রয়ার ও Gmail অপশন
+    // -----------------------------------------------------------------------
+    window.toggleSideDrawer = function (shouldOpen) {
+      const drawer = document.getElementById("side-drawer");
+      const backdrop = document.getElementById("drawer-backdrop");
+      if (shouldOpen) {
+        backdrop.classList.remove("hidden");
+        requestAnimationFrame(() => drawer.classList.remove("-translate-x-full"));
+      } else {
+        drawer.classList.add("-translate-x-full");
+        setTimeout(() => backdrop.classList.add("hidden"), 260);
+      }
+    };
+
+    window.handleGmailSideOption = function () {
+      toggleSideDrawer(false);
+      if (appState.profile.gmail) {
+        showToast(`সংযুক্ত Gmail: ${appState.profile.gmail}`, "success");
+      } else {
+        openSignUpModal();
+        showToast("Gmail ভেরিফিকেশন কোড পেতে সাইন আপ ফর্ম খুলুন", "info");
+      }
+    };
+
+    // -----------------------------------------------------------------------
+    // সাইন আপ ও ভেরিফিকেশন কোড ফ্লো
+    // -----------------------------------------------------------------------
+    window.openSignUpModal = function () {
+      toggleSideDrawer(false);
+      const modal = document.getElementById("signup-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+
+      if (appState.profile.signedUp) {
+        document.getElementById("su-name").value = appState.profile.name || "";
+        document.getElementById("su-gmail").value = appState.profile.gmail || "";
+        document.getElementById("su-phone").value = appState.profile.phone || "";
+      }
+    };
+
+    window.closeSignUpModal = function () {
+      const modal = document.getElementById("signup-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.triggerGmailVerificationCode = function () {
+      const nameVal = document.getElementById("su-name").value.trim();
+      const gmailVal = document.getElementById("su-gmail").value.trim();
+      const phoneVal = document.getElementById("su-phone").value.trim();
+
+      if (!nameVal) {
+        showToast("আগে আপনার নাম লিখুন", "warning");
+        document.getElementById("su-name").focus();
+        return;
+      }
+      if (!gmailVal || !gmailVal.toLowerCase().endsWith("@gmail.com")) {
+        showToast("সঠিক @gmail.com অ্যাড্রেস লিখুন", "warning");
+        document.getElementById("su-gmail").focus();
+        return;
+      }
+      if (!phoneVal) {
+        showToast("আপনার ফোন নাম্বার লিখুন", "warning");
+        document.getElementById("su-phone").focus();
+        return;
+      }
+
+      const code = String(Math.floor(100000 + Math.random() * 900000));
+      appState.pendingOtpCode = code;
+
+      const panel = document.getElementById("su-code-panel");
+      const note = document.getElementById("su-gmail-dispatch-note");
+      const codeInput = document.getElementById("su-code-input");
+
+      panel.classList.remove("hidden");
+      codeInput.value = "";
+      codeInput.focus();
+
+      note.innerHTML = `
+        <strong>${escapeHtml(gmailVal)}</strong> ঠিকানায় ভেরিফিকেশন কোড পাঠানো হয়েছে।<br/>
+        ডেমো ভেরিফিকেশন কোড: <span class="font-mono font-bold text-blue-700 select-all">${code}</span>
+      `;
+
+      showToast(`${gmailVal}-এ ভেরিফিকেশন কোড পাঠানো হয়েছে`, "success");
+    };
+
+    window.pasteGeneratedVerificationCode = function () {
+      if (!appState.pendingOtpCode) {
+        showToast("আগে 'ভেরিফাইড কোড' বাটনে ক্লিক করুন", "warning");
+        return;
+      }
+      document.getElementById("su-code-input").value = appState.pendingOtpCode;
+      showToast("কোড পেস্ট করা হয়েছে! এবার 'ডান' চাপুন", "success");
+    };
+
+    window.submitSignUpWithCode = async function (event) {
+      event.preventDefault();
+
+      const nameVal = document.getElementById("su-name").value.trim();
+      const gmailVal = document.getElementById("su-gmail").value.trim();
+      const phoneVal = document.getElementById("su-phone").value.trim();
+      const codeVal = document.getElementById("su-code-input").value.trim();
+
+      if (!appState.pendingOtpCode) {
+        showToast("আগে 'ভেরিফাইড কোড' বাটনে ক্লিক করে কোড নিন", "warning");
+        return;
+      }
+      if (!codeVal) {
+        showToast("Gmail-এ আসা কোডটি লিখুন বা পেস্ট করুন", "warning");
+        document.getElementById("su-code-input").focus();
+        return;
+      }
+      if (codeVal !== appState.pendingOtpCode) {
+        showToast("ভেরিফিকেশন কোড সঠিক নয়! আবার চেষ্টা করুন", "error");
+        return;
+      }
+
+      appState.profile = {
+        ...appState.profile,
+        name: nameVal,
+        gmail: gmailVal,
+        phone: phoneVal,
+        vip: true,
+        signedUp: true
+      };
+      appState.pendingOtpCode = null;
+
+      saveLocalProfile();
+      refreshProfileUI();
+      await syncProfileToFirestore();
+      closeSignUpModal();
+      showToast(`সাইন আপ সফল! স্বাগতম ${nameVal} (VIP সক্রিয়)`, "success");
+    };
+
+    // -----------------------------------------------------------------------
+    // প্রোফাইল এডিট মডাল
+    // -----------------------------------------------------------------------
+    window.openProfileModal = function () {
+      document.getElementById("prof-name").value = appState.profile.name || "";
+      document.getElementById("prof-gmail").value = appState.profile.gmail || "";
+      document.getElementById("prof-phone").value = appState.profile.phone || "";
+      document.getElementById("prof-bio").value = appState.profile.bio || "";
+      document.getElementById("prof-vip-toggle").checked = Boolean(appState.profile.vip);
+
+      const modal = document.getElementById("profile-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    };
+
+    window.closeProfileModal = function () {
+      const modal = document.getElementById("profile-modal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    };
+
+    window.saveProfileChanges = async function (event) {
+      event.preventDefault();
+      appState.profile.name = document.getElementById("prof-name").value.trim();
+      appState.profile.gmail = document.getElementById("prof-gmail").value.trim();
+      appState.profile.phone = document.getElementById("prof-phone").value.trim();
+      appState.profile.bio = document.getElementById("prof-bio").value.trim();
+      appState.profile.vip = document.getElementById("prof-vip-toggle").checked;
+      appState.profile.signedUp = true;
+
+      saveLocalProfile();
+      refreshProfileUI();
+      await syncProfileToFirestore();
+      closeProfileModal();
+      showToast("প্রোফাইল সফলভাবে আপডেট হয়েছে", "success");
+    };
+
+    function refreshProfileUI() {
+      const p = appState.profile;
+      const drawerStatus = document.getElementById("drawer-user-status");
+      const drawerGmail = document.getElementById("drawer-gmail-detail");
+      const wsSummary = document.getElementById("workspace-profile-summary");
+      const vipPill = document.getElementById("vip-status-pill");
+
+      if (drawerStatus) {
+        drawerStatus.textContent = `${p.name} • ${p.vip ? "VIP মেম্বার" : "স্ট্যান্ডার্ড"}`;
+      }
+      if (drawerGmail) {
+        drawerGmail.textContent = p.gmail ? p.gmail : "জিমেইল ভেরিফিকেশন ও সংযোগ";
+      }
+      if (wsSummary) {
+        const parts = [`ইউজার: ${p.name}`];
+        if (p.gmail) parts.push(p.gmail);
+        if (p.phone) parts.push(p.phone);
+        if (p.bio) parts.push(p.bio);
+        wsSummary.textContent = parts.join(" • ");
+      }
+      if (vipPill) {
+        if (p.vip) {
+          vipPill.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-200";
+          vipPill.textContent = "VIP";
+        } else {
+          vipPill.className = "px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600";
+          vipPill.textContent = "স্ট্যান্ডার্ড";
+        }
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // ফাইল পিকার ও কঠোর ফিল্টার (শুধু APK, ZIP, HTML ও অনুমোদিত ফাইল)
+    // -----------------------------------------------------------------------
+    window.openRestrictedFileManager = function () {
+      if (appState.busyUploading) {
+        showToast("আপলোড চলছে, অনুগ্রহ করে শেষ হওয়া পর্যন্ত অপেক্ষা করুন", "warning");
+        return;
+      }
+      const picker = document.getElementById("vip-file-picker");
+      picker.value = "";
+      picker.click();
+    };
+
+    function extractExtension(fileName) {
+      const parts = (fileName || "").toLowerCase().split(".");
+      return parts.length > 1 ? parts.pop() : "";
+    }
+
+    window.onFilePickerSelected = function (event) {
+      const files = event.target.files;
+      if (!files || files.length === 0) return;
+
+      const file = files[0];
+      const ext = extractExtension(file.name);
+      const mime = (file.type || "").toLowerCase();
+
+      // ভিডিও ও ছবি/ফটো/পিক সম্পূর্ণ ব্লক
+      if (mime.startsWith("video/") || mime.startsWith("image/") || BLOCKED_EXTS.has(ext)) {
+        showToast("ভিডিও, ফটো বা পিক আপলোড নিষিদ্ধ! শুধু APK, ZIP, HTML বা অনুমোদিত ফাইল সিলেক্ট করুন।", "error");
+        return;
+      }
+
+      // অনুমোদিত ফাইল যাচাই
+      if (!ALLOWED_EXTS.has(ext)) {
+        showToast(`".${ext || "অজানা"}" ফাইল অনুমোদিত নয়! APK, ZIP বা HTML ফাইল দিন।`, "error");
+        return;
+      }
+
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      appState.selectedFile = {
+        fileObj: file,
+        name: file.name,
+        ext: ext,
+        sizeMB: sizeMB,
+        mimeType: file.type || "application/octet-stream"
+      };
+
+      // লাইভ প্রুফ প্রিভিউ কার্ড আপডেট
+      document.getElementById("live-proof-card").classList.remove("hidden");
+      document.getElementById("proof-file-icon").innerHTML = buildTypeIconSvg(ext, "w-7 h-7");
+      document.getElementById("proof-file-name").textContent = file.name;
+      document.getElementById("proof-file-size").textContent = `${sizeMB} MB`;
+      document.getElementById("proof-file-type").textContent = ext.toUpperCase();
+
+      // প্রোগ্রেস ও লিংক বক্স রিসেট
+      document.getElementById("upload-sequence-box").classList.add("hidden");
+      document.getElementById("live-link-result-box").classList.add("hidden");
+      const btn = document.getElementById("upload-action-btn");
+      btn.disabled = false;
+      btn.classList.remove("opacity-50", "cursor-not-allowed");
+
+      showToast(`লাইভ প্রুফ প্রিভিউ প্রস্তুত: ${file.name} (${sizeMB} MB)`, "success");
+    };
+
+    window.resetSelectedFileState = function () {
+      if (appState.busyUploading) return;
+      appState.selectedFile = null;
+      document.getElementById("live-proof-card").classList.add("hidden");
+      document.getElementById("upload-sequence-box").classList.add("hidden");
+      document.getElementById("live-link-result-box").classList.add("hidden");
+    };
+
+    // -----------------------------------------------------------------------
+    // ১০ সেকেন্ড আপলোড -> ফিনিশিং -> ২ সেকেন্ড প্রসেসিং -> লাইভ লিংক
+    // -----------------------------------------------------------------------
+    window.executeUploadSequence = function () {
+      if (!appState.selectedFile || appState.busyUploading) return;
+
+      appState.busyUploading = true;
+      const uploadBtn = document.getElementById("upload-action-btn");
+      const cancelBtn = document.getElementById("cancel-selected-file-btn");
+      const seqBox = document.getElementById("upload-sequence-box");
+      const statusText = document.getElementById("sequence-status-text");
+      const timerText = document.getElementById("sequence-timer-text");
+      const progressBar = document.getElementById("sequence-progress-bar");
+      const detailSub = document.getElementById("sequence-detail-sub");
+      const linkBox = document.getElementById("live-link-result-box");
+
+      uploadBtn.disabled = true;
+      uploadBtn.classList.add("opacity-50", "cursor-not-allowed");
+      cancelBtn.classList.add("hidden");
+      linkBox.classList.add("hidden");
+      seqBox.classList.remove("hidden");
+
+      const totalSeconds = 10;
+      let secondsLeft = totalSeconds;
+      progressBar.style.width = "0%";
+      statusText.textContent = "আপলোড হচ্ছে...";
+      timerText.textContent = "10s";
+      detailSub.textContent = "১০ সেকেন্ড আপলোড চলছে, এরপর ফিনিশিং ও ২ সেকেন্ড প্রসেসিং হবে...";
+
+      const interval = setInterval(() => {
+        secondsLeft -= 1;
+        const done = totalSeconds - secondsLeft;
+        const pct = Math.min(82, Math.round((done / totalSeconds) * 82));
+        progressBar.style.width = `${pct}%`;
+
+        if (secondsLeft > 0) {
+          timerText.textContent = `${secondsLeft}s`;
+        } else {
+          clearInterval(interval);
+          timerText.textContent = "ফিনিশিং";
+          statusText.textContent = "ফিনিশিং শেষ হচ্ছে...";
+          detailSub.textContent = "ফাইল ফিনিশিং সম্পন্ন — এখন ২ সেকেন্ড প্রসেসিং হবে...";
+          progressBar.style.width = "88%";
+
+          // ২ সেকেন্ড প্রসেসিং
+          setTimeout(() => {
+            statusText.textContent = "প্রসেসিং হচ্ছে...";
+            timerText.textContent = "2s";
+            progressBar.style.width = "95%";
+            detailSub.textContent = "লাইভ ডাউনলোড লিংক প্রসেসিং হচ্ছে (২ সেকেন্ড)...";
+
+            setTimeout(async () => {
+              progressBar.style.width = "100%";
+              statusText.textContent = "প্রসেসিং সম্পন্ন!";
+              timerText.textContent = "0s";
+              detailSub.textContent = "লাইভ লিংক তৈরি হয়ে গেছে।";
+
+              await finalizeUploadAndGenerateShareLink();
+
+              appState.busyUploading = false;
+              cancelBtn.classList.remove("hidden");
+            }, 2000);
+          }, 450);
+        }
+      }, 1000);
+    };
+
+    async function finalizeUploadAndGenerateShareLink() {
+      const sel = appState.selectedFile;
+      if (!sel) return;
+
+      const fileId = "bdsoop_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+      const cleanBaseUrl = window.location.href.split("#")[0];
+      const liveUrl = `${cleanBaseUrl}#share=${fileId}`;
+
+      await saveBinaryToIDB(fileId, sel.fileObj);
+
+      const now = Date.now();
+      const dateStr = new Date(now).toLocaleDateString("bn-BD", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+
+      const metaRecord = {
+        id: fileId,
+        name: sel.name,
+        ext: sel.ext,
+        sizeMB: sel.sizeMB,
+        mimeType: sel.mimeType,
+        uploadedBy: appState.profile.name || "গেস্ট ইউজার",
+        uploadedAtText: dateStr,
+        createdAt: now,
+        shareUrl: liveUrl
+      };
+
+      appState.files.unshift(metaRecord);
+      appState.latestGeneratedId = fileId;
+      saveLocalMeta();
+      renderAllFilesSection();
+      await syncFileToFirestore(metaRecord);
+
+      document.getElementById("live-share-url-input").value = liveUrl;
+      document.getElementById("live-link-result-box").classList.remove("hidden");
+      showToast("লাইভ শেয়ার লিংক তৈরি হয়েছে!", "success");
+    }
+
+    // -----------------------------------------------------------------------
+    // লিংক কপি ও সরাসরি ফাইল ডাউনলোড
+    // -----------------------------------------------------------------------
+    window.copyShareLinkValue = function () {
+      const input = document.getElementById("live-share-url-input");
+      if (!input || !input.value) return;
+      input.select();
+      input.setSelectionRange(0, 99999);
+      try {
+        document.execCommand("copy");
+        showToast("লাইভ লিংক কপি করা হয়েছে!", "success");
+      } catch {
+        showToast("লিংক সিলেক্ট করা হয়েছে", "info");
+      }
+    };
+
+    window.copyFileRowLink = function (url) {
+      const temp = document.createElement("input");
+      temp.value = url;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast("লিংক কপি হয়েছে", "success");
+      } catch {
+        showToast("লিংক কপি করা যায়নি", "error");
+      }
+      temp.remove();
+    };
+
+    window.deleteUploadedFileById = async function (fileId) {
+      appState.files = appState.files.filter((f) => f.id !== fileId);
+      saveLocalMeta();
+      await deleteBinaryFromIDB(fileId);
+      await removeFileFromFirestore(fileId);
+      renderAllFilesSection();
+      showToast("ফাইল তালিকা থেকে মুছে ফেলা হয়েছে", "info");
+    };
+
+    window.handleCardSurfaceClick = function (event) {
+      // কার্ডের ভেতরে ডাউনলোড বাটনে আলাদা হ্যান্ডলার আছে, তাই কার্ডে ক্লিক করলেও ডাউনলোড হবে
+      if (event.target.closest("#download-card-action-btn")) return;
+      startDirectFileDownload(event);
+    };
+
+    window.startDirectFileDownload = async function (event) {
+      if (event) event.stopPropagation();
+      const target = appState.files.find((f) => f.id === appState.currentSharedFileId);
+      if (!target) return;
+
+      const labelEl = document.getElementById("download-card-btn-label");
+      const feedbackEl = document.getElementById("download-card-feedback");
+
+      labelEl.textContent = "ডাউনলোড শুরু হচ্ছে...";
+      feedbackEl.textContent = `"${target.name}" (${target.sizeMB} MB) ডাউনলোড হচ্ছে...`;
+
+      const binaryEntry = await getBinaryFromIDB(target.id);
+      let blobToDownload = null;
+
+      if (binaryEntry && binaryEntry.blob) {
+        blobToDownload = binaryEntry.blob;
+      } else {
+        const content = [
+          "BD SOOP Share — Verified File Package",
+          `File Name: ${target.name}`,
+          `Extension: .${target.ext}`,
+          `Size: ${target.sizeMB} MB`,
+          `Share Link: ${target.shareUrl}`,
+          `Uploaded By: ${target.uploadedBy || "BD SOOP User"}`
+        ].join("\n");
+        blobToDownload = new Blob([content], { type: target.mimeType || "application/octet-stream" });
+      }
+
+      const objectUrl = URL.createObjectURL(blobToDownload);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = target.name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 1800);
+
+      setTimeout(() => {
+        labelEl.textContent = "ডাউনলোড";
+        feedbackEl.textContent = binaryEntry && binaryEntry.blob
+          ? `"${target.name}" সফলভাবে ডাউনলোড হয়েছে!`
+          : `"${target.name}" প্যাকেজ ডাউনলোড শুরু হয়েছে (অন্য ব্রাউজার হলে মূল ফাইল পুনরায় আপলোড করে লিংক নিন)।`;
+        showToast(`"${target.name}" ডাউনলোড শুরু হয়েছে`, "success");
+      }, 550);
+    };
+
+    // -----------------------------------------------------------------------
+    // "অল ফাইলস" রেন্ডারিং, ক্যাটাগরি ফিল্টার ও আইকন জেনারেটর
+    // -----------------------------------------------------------------------
+    function matchesCategoryFilter(ext, category) {
+      if (category === "all") return true;
+      if (category === "apk") return ["apk", "xapk", "apks", "aab"].includes(ext);
+      if (category === "zip") return ["zip", "7z", "rar", "tar", "gz", "iso"].includes(ext);
+      if (category === "html") return ["html", "htm", "js", "css"].includes(ext);
+      return !["apk", "xapk", "apks", "aab", "zip", "7z", "rar", "tar", "gz", "iso", "html", "htm", "js", "css"].includes(ext);
+    }
+
+    window.renderAllFilesSection = function () {
+      const container = document.getElementById("all-files-list-container");
+      const countEl = document.getElementById("all-files-count");
+      const queryVal = (document.getElementById("file-search-input")?.value || "").trim().toLowerCase();
+      const catVal = document.getElementById("file-category-filter")?.value || "all";
+
+      if (countEl) countEl.textContent = String(appState.files.length);
+      if (!container) return;
+
+      const filtered = appState.files.filter((item) => {
+        const matchesName = !queryVal || (item.name || "").toLowerCase().includes(queryVal);
+        const matchesCat = matchesCategoryFilter(item.ext || "", catVal);
+        return matchesName && matchesCat;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-9 px-4 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60">
+            <p class="text-sm font-bold text-slate-700">কোনো ফাইল পাওয়া যায়নি</p>
+            <p class="text-xs text-slate-400 mt-1">নিচের বড় চারকোণা (+) বাটন চেপে APK, ZIP বা HTML ফাইল সিলেক্ট করুন</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map(
+          (file) => `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200/90 bg-slate-50/70 hover:bg-white transition">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                ${buildTypeIconSvg(file.ext, "w-6 h-6")}
+              </div>
+              <div class="min-w-0">
+                <p class="font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(file.name)}</p>
+                <div class="flex flex-wrap items-center gap-2 mt-1 text-xs text-slate-500">
+                  <span class="font-bold text-blue-700">${escapeHtml(file.sizeMB)} MB</span>
+                  <span>•</span>
+                  <span class="uppercase font-semibold">${escapeHtml(file.ext)}</span>
+                  ${file.uploadedAtText ? `<span>•</span><span>${escapeHtml(file.uploadedAtText)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button onclick="copyFileRowLink('${escapeHtml(file.shareUrl)}')" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700 transition cursor-pointer">
+                কপি লিংক
+              </button>
+              <button onclick="openSharedCardById('${escapeHtml(file.id)}')" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                লিংক ওপেন
+              </button>
+              <button onclick="deleteUploadedFileById('${escapeHtml(file.id)}')" aria-label="ফাইল মুছুন" class="p-2 rounded-xl bg-white hover:bg-red-50 border border-slate-200 hover:border-red-200 text-slate-400 hover:text-red-600 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+    };
+
+    function buildTypeIconSvg(ext, cls = "w-7 h-7") {
+      if (["apk", "xapk", "apks", "aab"].includes(ext)) {
+        return `
+          <svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        `;
+      }
+      if (["zip", "7z", "rar", "tar", "gz", "iso"].includes(ext)) {
+        return `
+          <svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+          </svg>
+        `;
+      }
+      return `
+        <svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+        </svg>
+      `;
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // URL হ্যাশ (#share=...) বা কোয়েরি (?file=...) থেকে সরাসরি শেয়ার কার্ড ভিউ খোলা
+    function checkHashRouteAndOpenCard() {
+      const hash = window.location.hash || "";
+      const hashMatch = hash.match(/#share=([a-zA-Z0-9_-]+)/);
+      if (hashMatch && hashMatch[1]) {
+        const found = appState.files.find((f) => f.id === hashMatch[1]);
+        if (found) {
+          openSharedCardById(found.id);
+          return true;
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search || "");
+      const qFile = params.get("file");
+      if (qFile) {
+        const found = appState.files.find((f) => f.id === qFile);
+        if (found) {
+          openSharedCardById(found.id);
+          return true;
+        }
+      }
+      return false;
+    }
+
+    window.addEventListener("hashchange", checkHashRouteAndOpenCard);
+
+    window.addEventListener("DOMContentLoaded", async () => {
+      loadLocalState();
+      refreshProfileUI();
+      renderAllFilesSection();
+      await openBinaryDatabase();
+      await initFirebaseWithFallback();
+      checkHashRouteAndOpenCard();
+    });
+  </script>
+</body>
+</html>
